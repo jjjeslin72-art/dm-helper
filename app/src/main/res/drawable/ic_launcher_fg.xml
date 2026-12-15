@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 말풍선 안에 종이비행기 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF" android:pathData="M30,32 L78,32 C81,32 84,35 84,38 L84,64 C84,67 81,70 78,70 L48,70 L36,80 L38,70 L30,70 C27,70 24,67 24,64 L24,38 C24,35 27,32 30,32 Z" />
+    <path android:fillColor="#FFD6E0" android:pathData="M36,50 L72,38 L62,64 L55,55 Z" />
+    <path android:fillColor="#00804F" android:pathData="M55,55 L72,38 L58,57 Z" />
+</vector>

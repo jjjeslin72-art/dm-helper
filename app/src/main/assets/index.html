@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DM 영업 도우미</title>
+<meta name="x-search" content="A daily sales outreach helper for a clothing wholesaler: each day it lists boutique Instagram accounts with a ready, varied Portuguese message, one button that copies it and opens the shop's Instagram DM, and tracking of sent, replied and follow-up. It can also find more matching shops by web search, read handles from an uploaded screenshot, or take a pasted list. Like a small CRM or prospecting checklist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0b0b0b,#eef5f1);--em:#00a86b;--pk:light-dark(#ffd6e0,#3a1f27);--line:light-dark(#e6e6e6,#1d3a2d);--mute:light-dark(#5b5b5b,#9fb8ac);--card:light-dark(#fff,#08201a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px;cursor:pointer;font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--em);color:#04140d;padding:22px 16px 18px}
+header .in{max-width:880px;margin:auto}
+header h1{margin:0;font-size:clamp(30px,7vw,44px);line-height:1.05;font-weight:800}
+header p{margin:6px 0 14px;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stats div{background:#ffd6e0;border-radius:12px;padding:8px 10px}
+.stats b{display:block;font-size:24px;line-height:1.1}
+.stats span{font-size:13px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .in{max-width:880px;margin:auto;display:flex;gap:6px;padding:8px 16px;overflow-x:auto}
+nav button{flex:none;border-radius:999px}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{max-width:880px;margin:auto;padding:16px}
+</style>
+<header><div class="in">
+<h1>오늘 보낼 DM</h1>
+<p id="sub">불러오는 중…</p>
+<div class="stats">
+<div><b id="sToday">0</b><span>오늘 보냄</span></div>
+<div><b id="sSent">0</b><span>전체 보냄</span></div>
+<div><b id="sRep">0</b><span>답장 옴</span></div>
+<div><b id="sRate">0%</b><span>답장률</span></div>
+</div>
+</div></header>
+<nav><div class="in" id="tabs">
+<button data-t="today" aria-pressed="true">오늘</button>
+<button data-t="follow">후속 연락</button>
+<button data-t="find">가게 찾기</button>
+<button data-t="list">전체 목록</button>
+<button data-t="set">설정</button>
+</div></nav>
+<style>
+.card{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;background:var(--card)}
+.card.done{opacity:.65}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.top h3{margin:0;font-size:19px;overflow-wrap:anywhere}
+.top small{color:var(--mute);font-size:14px}
+.msg{background:var(--pk);border-radius:10px;padding:12px;margin:10px 0;white-space:pre-wrap;font-size:15px;user-select:text}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1 1 auto}
+.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.go{background:var(--em);color:#04140d;border-color:var(--em)}
+a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;padding:0 14px;font-weight:700;text-decoration:none;border:1px solid var(--em);background:var(--em);color:#04140d}
+.tag{display:inline-block;font-size:13px;font-weight:600;border-radius:999px;padding:1px 8px;background:var(--pk);margin-left:4px}
+.note{font-size:14px;color:var(--mute);margin:0 0 14px}
+details.guide{border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:14px}
+details.guide summary{font-weight:700;cursor:pointer;min-height:32px}
+details.guide ol,details.guide ul{margin:6px 0;padding-left:20px;font-size:15px}
+.empty{padding:28px 0;text-align:center;color:var(--mute)}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.li b{font-size:16px;overflow-wrap:anywhere}.li small{display:block;color:var(--mute);font-size:13px}
+select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 8px;font-size:16px}
+form{display:grid;gap:10px}
+label{display:grid;gap:4px;font-size:14px;font-weight:600}
+input,textarea{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px 10px;font-size:16px}
+h2{font-size:22px;margin:22px 0 8px}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.res label{display:flex;gap:10px;align-items:flex-start;font-weight:400;padding:8px 0;border-bottom:1px solid var(--line)}
+.res input{min-height:auto;width:22px;height:22px;flex:none;margin-top:2px}
+.res small{display:block;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+</style>
+<main>
+<section id="v-today">
+<details class="guide"><summary>사용 방법</summary>
+<ol>
+<li>초록 버튼 <b>복사하고 인스타 DM 바로 열기</b>를 누르면 메시지가 복사되고, 인스타그램 앱에서 그 가게 DM 창이 열려요. 자동으로 "보냄"으로 기록돼요.</li>
+<li>DM 창을 길게 눌러 <b>붙여넣기</b> → 보내기. 못 보냈으면 이 앱으로 돌아와 <b>되돌리기</b>.</li>
+<li>답장이 오면 <b>답장 옴</b>. 3일 동안 답이 없으면 <b>후속 연락</b> 탭에 자동으로 올라가요.</li>
+</ol>
+<ul>
+<li>메시지는 날마다, 가게마다 문장이 바뀌어요. 마음에 안 들면 <b>다른 문장</b>.</li>
+<li>인스타 제한을 피하려고 하루 10~15개만, 직접 보내세요.</li>
+<li>월~토 아침 알림 시간은 <b>설정</b>에서 바꿀 수 있어요.</li>
+</ul>
+</details>
+<div id="todayList"></div>
+</section>
+<section id="v-follow" hidden>
+<p class="note">DM을 보내고 3일이 지났는데 답장이 없는 가게예요. 짧은 안부 메시지를 한 번만 보내 보세요.</p>
+<div id="followList"></div>
+</section>
+<section id="v-find" hidden>
+
+<div class="box" id="webBox">
+<h2 style="margin-top:0">지역으로 찾기</h2>
+<p class="note">구글에서 그 지역의 인스타 가게를 검색해 줘요. 마음에 드는 가게 아이디를 복사해서 아래 "아이디 붙여 넣기"에 넣으세요.</p>
+<form id="webF">
+<label>지역<input id="wR" placeholder="예: Campinas, Goiânia, Minas Gerais" autocomplete="off"></label>
+<label>가게 종류<select id="wT">
+<option value="b">우아한 여성복 부티크 (멀티숍)</option>
+<option value="ev">교회 여성복 가게 (moda evangélica)</option>
+<option value="at">떼어다 다시 파는 도매 (멀티마르카 아타카도)</option>
+</select></label>
+<button class="pri" type="submit">구글에서 가게 찾기</button>
+</form>
+</div>
+<div class="box">
+<h2 style="margin-top:0">아이디 붙여 넣기</h2>
+<form id="pasteF">
+<label>@아이디를 줄마다 하나씩<textarea id="pT" rows="4" placeholder="@loja1&#10;@loja2"></textarea></label>
+<button class="pri" type="submit">목록에 넣기</button>
+</form>
+</div>
+<div id="results"></div>
+</section>
+<section id="v-list" hidden>
+<form id="addF">
+<label>가게 인스타 아이디<input id="aH" placeholder="@lojaexemplo" required autocomplete="off"></label>
+<label>가게 이름<input id="aN" placeholder="Loja Exemplo"></label>
+<label>지역<input id="aC" placeholder="Campinas – SP"></label>
+<button class="pri" type="submit">가게 추가</button>
+</form>
+<div class="row" style="margin-top:14px"><select id="lf" aria-label="보기"><option value="">전체</option><option value="b">부티크</option><option value="r">재판매 도매</option><option value="todo">아직 안 보냄</option><option value="replied">답장 옴</option></select></div>
+<div id="allList" style="margin-top:6px"></div>
+</section>
+<section id="v-set" hidden>
+<form id="setF">
+<label>내 이름 (메시지에 들어가요)<input id="fName"></label>
+<label>가게 이름<input id="fBrand"></label>
+<label>인스타 아이디<input id="fIg"></label>
+<label>카탈로그 링크 (있으면)<input id="fCat" placeholder="https://..."></label>
+<label>하루에 보낼 개수<input id="fN" type="number" min="5" max="20"></label>
+<label>아침 알림 시간 (월~토)<input id="fT" type="time" value="08:40"></label>
+<label style="display:flex;gap:10px;align-items:center"><input id="fOn" type="checkbox" checked style="min-height:auto;width:22px;height:22px"> 아침 알림 받기</label>
+<button class="pri" type="submit">저장</button>
+</form>
+<p class="note" id="saveMode" style="margin-top:14px"></p>
+</section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const B=[
+["zafiaboutique","Záfia Boutique","Campinas – SP",1,""],["lojamichellemodas","Loja Michelle","São José dos Campos – SP",1,""],["elleganceboutiquebh","Ellegance Boutique","Belo Horizonte – MG",1,""],["versailles_modafeminina","Versailles","Belo Horizonte – MG",1,""],["loja.dore","Doré","Recife – PE",1,""],["boutiquemariahelena","Boutique Maria Helena","Porto Alegre – RS",1,""],["rrstore_____","RR Store","",1,""],["tree.boutique","Tree Boutique","",1,""],["celinneboutiquee","Celinne Boutique","Campinas – SP",0,""],["lojagrazimodas","Grazi Modas","Jundiaí – SP",0,""],["bagboutiquejundiai","Bag Boutique","Jundiaí – SP",0,""],["lojacasagrandemodas","Casa Grande Modas","Jundiaí – SP",0,""],["cazstore.br","càz","Ribeirão Preto – SP",0,""],["clothes.lins","Clothes Boutique","Lins – SP",0,""],["modareveste","Loja Reveste","Belo Horizonte – MG",0,""],["gi.multimarcas","GI Multimarcas","Goiânia – GO",0,""],["sublime.multimarcass","Sublime Multimarcas","Goiânia – GO",0,""],["byalecrimmultimarcas","By Alecrim","Goiânia – GO",0,"at"],["tulipavestuario","Tulipa","Recife – PE",0,""],["joystorerecife","Joy Store","Recife – PE",0,""],["srasmithlook","Sra. Smith","Recife – PE",0,""],["vidafashionboutique","Vida Fashion Boutique","",0,""]
+].map((r,i)=>({h:r[0],n:r[1],c:r[2],star:r[3],tag:r[4],g:"b",i}));
+const R=[
+["ev_multimarcasfeminina","EV Multimarcas","","r"],["roupasemgoiania","Roupas em Goiânia Multimarcas","Goiânia – GO","r"],["byalecrimmultimarcas","By Alecrim","Goiânia – GO","r"],
+].map((r,i)=>({h:r[0],n:r[1],c:r[2],star:r[3]==="a"?1:0,tag:r[3],g:r[3],i:500+i}));
+const UNV=[];
+const SHOPS=[...B.filter(x=>!["byalecrimmultimarcas","mixmodinhas"].includes(x.h)),...R];
+
+let state={},custom=[],cfg={name:"Juya",brand:"CLICK",ig:"@modas.click_",cat:"",n:10},db=null,sample=null,bump={},found=[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const days=s=>{if(!s)return 0;const [y,m,d]=s.split("-").map(Number);return Math.floor((new Date()-new Date(y,m-1,d))/864e5)};
+const key=h=>h.toLowerCase().replace(/[^a-z0-9_]/g,"-");
+const okH=h=>/^[A-Za-z0-9._]{2,30}$/.test(h);
+const clean=h=>String(h||"").trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i,"").replace(/^@/,"").replace(/[\/?#].*$/,"");
+const hash=s=>{let x=2166136261;for(const ch of s){x^=ch.charCodeAt(0);x=Math.imul(x,16777619)}return x>>>0};
+const pick=(a,seed,k)=>a[hash(seed+"|"+k)%a.length];
+const all=()=>[...SHOPS,...custom].map(s=>({...s,unv:UNV.includes(s.h)?1:0,...(state[key(s.h)]||{})}));
+const has=h=>all().some(s=>s.h.toLowerCase()===h.toLowerCase());
+
+const G=["Olá, tudo bem? 😊","Oi, tudo bem por aí?","Olá! Tudo certo?","Bom dia! Tudo bem?","Oi! Espero que esteja tudo bem por aí."];
+const I=[c=>`Sou a ${c.name}, da ${c.brand} (${c.ig}), confecção própria no Bom Retiro – SP.`,c=>`Aqui é a ${c.name}, da ${c.brand} (${c.ig}). Temos confecção própria no Bom Retiro, em São Paulo.`,c=>`Me chamo ${c.name} e cuido da ${c.brand} (${c.ig}), fabricante de moda feminina no Bom Retiro – SP.`];
+const H=[n=>`Conheci o perfil da ${n} e adorei o estilo das peças de vocês.`,n=>`Vi o perfil da ${n} e achei que nossas peças combinam muito com as suas clientes.`,n=>`Estava olhando o perfil da ${n} e gostei muito da curadoria de vocês.`,n=>`Encontrei a ${n} aqui no Instagram e me identifiquei com o estilo da loja.`];
+const HA=[n=>`Vi o trabalho da ${n} com lojistas e gostaria de apresentar nossa marca.`,n=>`Acompanho o perfil da ${n} e acho que nossas peças podem interessar às suas clientes lojistas.`];
+const HG=[n=>`Acompanho o perfil da ${n} e adoro as dicas para lojistas.`,n=>`Sigo a ${n} e gosto muito do conteúdo sobre o atacado.`];
+const HW=[n=>`Acompanho o trabalho da ${n} e admiro muito o estilo de vocês.`,n=>`Vi o perfil da ${n} e acho que nossas peças podem complementar bem o mix de vocês.`];
+const P={"":["Trabalhamos com conjuntos em linho, blusas e calças com caimento elegante e confortável.","Nosso forte são conjuntos de blusa e calça, peças em linho e vestidos midi, sempre elegantes e confortáveis.","Fazemos peças em linho, conjuntos e vestidos com modelagem confortável, para a mulher que gosta de se vestir bem no dia a dia."],
+ev:["Temos saias midi e longas, vestidos e conjuntos elegantes, com caimento bonito e muito conforto.","Nosso forte são vestidos midi, saias longas e conjuntos em linho, elegantes e confortáveis.","Fazemos conjuntos, saias e vestidos midi com modelagem elegante, ótimos para o dia a dia e para ocasiões especiais."],
+at:["Somos fabricantes, com conjuntos em linho, blusas e calças elegantes, e preço de fábrica para revenda.","Trabalhamos direto da fábrica: conjuntos, peças em linho e vestidos midi, com ótima margem para revenda."],
+r:["Temos conjuntos em linho, blusas e calças elegantes, com preço de fábrica, ótimos para completar o mix de vocês para revenda.","Trabalhamos com conjuntos, peças em linho e vestidos midi direto da fábrica, com boa margem para quem revende no atacado."],
+a:["Fazemos conjuntos em linho, blusas, calças e vestidos midi, para lojas com clientes de 35 a 60 anos. Gostaria de saber como funciona a parceria com vocês para indicar nossa marca às suas clientes.","Nosso forte são conjuntos e peças em linho com caimento elegante. Vocês trabalham com parceria de marcas? Gostaria de entender como funciona."],
+g:["Gostaria de saber como faço para divulgar nossa marca (conjuntos em linho e peças elegantes) no perfil de vocês. Têm tabela de divulgação?","Temos confecção própria de peças elegantes em linho e gostaríamos de aparecer no perfil de vocês. Como funciona a divulgação?"],
+w:["Fabricamos conjuntos em linho, blusas e calças elegantes. Se vocês trabalham também com peças de outras confecções, podemos conversar sobre condições especiais.","Temos produção própria de conjuntos e peças em linho e gostaríamos de saber se vocês têm interesse em parceria ou revenda."]};
+const O=["Vendemos no atacado e enviamos para todo o Brasil.","Atendemos lojistas no atacado, com envio para todo o Brasil.","Enviamos para todo o Brasil, com preço de atacado para lojistas."];
+const C=["Posso te enviar nosso catálogo com preços pelo WhatsApp?","Posso te mandar o catálogo com os preços?","Se tiver interesse, te envio o catálogo com preços. Pode ser pelo WhatsApp?","Quer que eu te mande nosso catálogo atualizado?"];
+const F=[c=>`Oi, tudo bem? 😊 Passando só para saber se você conseguiu ver minha mensagem sobre a ${c.brand}. Posso te enviar o catálogo?`,c=>`Olá! Voltando aqui rapidinho: se quiser conhecer as novidades da ${c.brand}, te mando o catálogo com preços. É só me avisar!`,c=>`Oi! Não quero incomodar, só lembrando que temos coleção nova em linho e conjuntos. Se fizer sentido para a loja, te envio o catálogo. 😊`];
+const cat=()=>cfg.cat&&/^https:\/\//.test(cfg.cat)?"\n"+cfg.cat:"";
+function msg(s){const seed=s.h+today()+(bump[s.h]||0),t=s.tag,hk=t==="a"?HA:t==="g"?HG:t==="w"?HW:H,svc=t==="a"||t==="g";return [pick(G,seed,1),pick(I,seed,2)(cfg),pick(hk,seed,3)(s.n||"sua loja"),pick(P[t]||P[""],seed,4),svc||t==="w"?"":pick(O,seed,5),svc?"":pick(C,seed,6)].filter(Boolean).join(" ")+cat()}
+function fmsg(s){return pick(F,s.h+today()+"f"+(bump[s.h]||0),1)(cfg)+cat()}
+
+function todayShops(){const a=all(),t=today();const sentT=a.filter(s=>s.sentAt===t&&s.st&&s.st!=="todo");const todo=a.filter(s=>!s.st||s.st==="todo").sort((x,y)=>(x.unv-y.unv)||(y.star-x.star)||((x.g==="g")-(y.g==="g"))||(x.i-y.i));return [...sentT,...todo.slice(0,Math.max(0,(+cfg.n||10)-sentT.length))]}
+const TAG={ev:"교회 여성복",at:"재판매 도매",r:"재판매 도매",a:"구매 대행",g:"홍보 계정",plus:"큰 사이즈"};
+function card(s,f){const done=f?s.fu:(s.st&&s.st!=="todo");const text=f?fmsg(s):msg(s);return `<div class="card${done?" done":""}" data-h="${esc(s.h)}" data-f="${f}">
+<div class="top"><h3>@${esc(s.h)}${s.star?'<span class="tag">추천</span>':""}${TAG[s.tag]?'<span class="tag">'+TAG[s.tag]+'</span>':""}${s.unv?'<span class="tag">확인 필요</span>':""}</h3><small>${esc(s.n)}${s.c?" · "+esc(s.c):""}</small></div>
+<div class="msg">${esc(text)}</div>
+<div class="row"><button class="go" data-a="go" style="width:100%">복사하고 인스타 DM 바로 열기</button></div>
+<div class="row" style="margin-top:8px"><button data-a="cid">① 아이디 복사</button><button data-a="copy">② 메시지 복사</button><button data-a="re">다른 문장</button></div>
+<div class="row" style="margin-top:8px">${f?(s.fu?'<button data-a="unfu">되돌리기</button>':'<button class="go" data-a="fu">③ 보냈어요</button>'):(done?'<button data-a="undo">되돌리기</button>':'<button class="go" data-a="sent">③ 보냈어요</button>')}<button data-a="rep">답장 옴</button><button data-a="no">관심 없음</button></div></div>`}
+
+const LBL={todo:"아직",sent:"보냄",replied:"답장 옴",no:"관심 없음"};
+function render(){const a=all(),t=today();
+$("sub").textContent=`${t} · 하루 ${cfg.n||10}곳 · 목록 ${a.length}곳`;
+const sent=a.filter(s=>s.st&&s.st!=="todo"),rep=a.filter(s=>s.st==="replied");
+$("sToday").textContent=a.filter(s=>s.sentAt===t&&s.st&&s.st!=="todo").length;$("sSent").textContent=sent.length;$("sRep").textContent=rep.length;$("sRate").textContent=sent.length?Math.round(rep.length/sent.length*100)+"%":"0%";
+const ts=todayShops();$("todayList").innerHTML=ts.length?ts.map(s=>card(s,0)).join(""):'<div class="empty">목록의 가게에 다 보냈어요. 가게 찾기 탭에서 더 찾아보세요.</div>';
+const fs=a.filter(s=>s.st==="sent"&&days(s.sentAt)>=3);$("followList").innerHTML=fs.length?fs.map(s=>card(s,1)).join(""):'<div class="empty">지금은 후속 연락할 가게가 없어요.</div>';
+const lf=$("lf").value;const ls=a.filter(s=>!lf||(lf==="b"&&s.g==="b")||(lf==="r"&&(s.g==="r"||s.tag==="at"))||(lf==="todo"&&(!s.st||s.st==="todo"))||(lf==="replied"&&s.st==="replied"));
+$("allList").innerHTML=ls.map(s=>`<div class="li"><div><b>@${esc(s.h)}</b><small>${esc(s.n)}${s.c?" · "+esc(s.c):""}${TAG[s.tag]?" · "+TAG[s.tag]:""}${s.unv?" · 확인 필요":""}${s.sentAt?" · 보낸 날 "+esc(s.sentAt):""}</small></div><select data-h="${esc(s.h)}" aria-label="상태">${Object.keys(LBL).map(k=>`<option value="${k}"${(s.st||"todo")===k?" selected":""}>${LBL[k]}</option>`).join("")}</select></div>`).join("")||'<div class="empty">해당하는 가게가 없어요.</div>';
+if(document.activeElement?.closest?.("#setF"))return;
+$("fName").value=cfg.name;$("fBrand").value=cfg.brand;$("fIg").value=cfg.ig;$("fCat").value=cfg.cat||"";$("fN").value=cfg.n||10}
+
+let tt;function toast(m){const e=$("toast");e.textContent=m;e.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("on"),2200)}
+function saveLocal(){try{localStorage.setItem("dmh",JSON.stringify({state,custom,cfg}))}catch(e){}}
+async function put(h,patch){const k=key(h);state[k]={...(state[k]||{}),...patch};render();saveLocal();if(db){try{await db.doc("shops/"+k).set(state[k])}catch(e){toast("저장 실패: 다시 시도해 주세요")}}}
+async function addShops(list){let n=0;for(const x of list){const h=clean(x.h);if(!okH(h)||has(h))continue;const s={h,n:(x.n||h).slice(0,60),c:(x.c||"").slice(0,60),star:0,tag:x.tag||"",g:["r","a","g"].includes(x.tag)?x.tag:(x.tag==="at"?"r":"b"),i:1000+custom.length,custom:1};custom.push(s);n++;if(db){try{await db.doc("custom/"+key(h)).set(s)}catch(e){}}}render();saveLocal();toast(n?`${n}곳을 목록에 넣었어요`:"새로 넣을 가게가 없어요 (이미 있거나 아이디 오류)");return n}
+async function copy(t){if(window.Android){try{Android.copy(t);return true}catch(e){}}try{await navigator.clipboard.writeText(t);return true}catch(e){return false}}
+
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;for(const x of $("tabs").children)x.setAttribute("aria-pressed",x===b);for(const v of ["today","follow","find","list","set"])$("v-"+v).hidden=v!==b.dataset.t});
+document.querySelector("main").addEventListener("click",async e=>{const b=e.target.closest("[data-a]");if(!b)return;const c=b.closest(".card");if(!c)return;const h=c.dataset.h,f=c.dataset.f==="1",a=b.dataset.a,cur=(state[key(h)]||{}).st,t=c.querySelector(".msg").textContent;
+if(a==="go"){let ok=false;if(window.Android){Android.openDM(h,t);ok=true}else ok=await copy(t);if(f)put(h,{fu:1,fuAt:today()});else if(!cur||cur==="todo")put(h,{st:"sent",sentAt:today()});toast(ok?"복사했어요 · 인스타 DM 창에 붙여 넣고 보내세요":"복사가 안 됐어요. 메시지를 길게 눌러 복사하세요")}
+if(a==="copy"){toast(await copy(t)?"메시지 복사 완료 · 인스타에서 '메시지'를 눌러 붙여 넣으세요":"메시지를 길게 눌러 복사하세요")}
+if(a==="cid"){toast(await copy(h)?"아이디 복사 완료 · 인스타 앱 검색창에 붙여 넣으세요":"아이디: "+h)}
+if(a==="re"){bump[h]=(bump[h]||0)+1;render()}
+if(a==="sent"&&(!cur||cur==="todo")){put(h,{st:"sent",sentAt:today()});toast("보냄으로 기록했어요")}
+if(a==="fu")put(h,{fu:1,fuAt:today()});
+if(a==="undo")put(h,{st:"todo",sentAt:""});
+if(a==="unfu")put(h,{fu:0,fuAt:""});
+if(a==="rep")put(h,{st:"replied",repAt:today()});
+if(a==="no")put(h,{st:"no"})});
+$("lf").addEventListener("change",render);
+$("allList").addEventListener("change",e=>{const s=e.target.closest("select");if(!s)return;const p={st:s.value};if(s.value==="sent"&&!(state[key(s.dataset.h)]||{}).sentAt)p.sentAt=today();if(s.value==="todo")p.sentAt="";put(s.dataset.h,p)});
+$("addF").addEventListener("submit",async e=>{e.preventDefault();if(await addShops([{h:$("aH").value,n:$("aN").value.trim(),c:$("aC").value.trim()}]))e.target.reset()});
+$("pasteF").addEventListener("submit",async e=>{e.preventDefault();const hs=[...$("pT").value.matchAll(/@?([A-Za-z0-9._]{2,30})/g)].map(m=>({h:m[1]}));if(await addShops(hs))$("pT").value=""});
+$("setF").addEventListener("submit",async e=>{e.preventDefault();cfg={name:$("fName").value.trim()||"Juya",brand:$("fBrand").value.trim()||"CLICK",ig:$("fIg").value.trim(),cat:$("fCat").value.trim(),n:Math.min(20,Math.max(5,+$("fN").value||10))};document.activeElement.blur();render();saveLocal();if(window.Android){const [hh,mm]=($("fT").value||"08:40").split(":").map(Number);Android.setAlarm(hh,mm,$("fOn").checked)}toast("저장했어요");});
+
+function showFound(title,list,srcs){found=list;$("results").innerHTML=`<div class="box res"><h2 style="margin-top:0">${esc(title)}</h2>${list.length?list.map((x,i)=>`<label><input type="checkbox" data-i="${i}"${has(x.h)?" disabled":" checked"}><span><b>@${esc(x.h)}</b>${has(x.h)?" (이미 있음)":""}<small>${esc(x.n||"")}${x.c?" · "+esc(x.c):""}${x.why?" · "+esc(x.why):""}</small></span></label>`).join("")+'<button class="pri" id="addSel" style="margin-top:12px;width:100%">고른 가게 목록에 넣기</button>':'<p class="note">찾은 가게가 없어요. 지역이나 종류를 바꿔 보세요.</p>'}${(srcs||[]).filter(s=>/^https?:\/\//.test(s.url)).slice(0,6).map(s=>`<small style="display:block;margin-top:6px"><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a></small>`).join("")}<p class="note" style="margin-top:10px">검색 결과라 틀릴 수 있어요. 넣기 전에 아이디를 눌러 확인해 보세요.</p></div>`;$("results").scrollIntoView({behavior:"smooth"})}
+$("results").addEventListener("click",e=>{if(e.target.id!=="addSel")return;const sel=[...$("results").querySelectorAll("input:checked:not(:disabled)")].map(x=>found[+x.dataset.i]);addShops(sel).then(()=>showFound("목록에 넣었어요",found.filter(x=>!has(x.h))))});
+const TD={b:"multi-brand women's clothing boutiques (lojas multimarcas / boutiques femininas) that buy from suppliers and resell",ev:"modest Christian women's fashion stores (lojas de moda evangélica, multimarcas) that buy from suppliers and resell",at:"multi-brand wholesale resellers (atacado multimarcas, distribuidoras) that BUY women's clothing from many suppliers in Bom Retiro or Brás and RESELL it wholesale to shops or revendedoras. They must NOT be manufacturers (no fábrica própria, confecção própria or fabricante in their bio)",a:"buying agents for shop owners (assessoria de compras / assessora de compras) working in Bom Retiro or Brás, who choose suppliers and buy for lojistas",plus:"plus-size multi-brand women's boutiques that buy from suppliers and resell"};
+function norm(v){const a=Array.isArray(v)?v:(v&&Array.isArray(v.shops)?v.shops:[]);return a.map(x=>({h:clean(x.handle||x.h),n:String(x.name||"").slice(0,60),c:String(x.city||"").slice(0,60),why:String(x.why||"").slice(0,80),tag:x.tag||""})).filter(x=>okH(x.h))}
+const KW={b:"boutique multimarcas moda feminina elegante linho",ev:"moda evangélica multimarcas loja",at:"atacado multimarcas moda feminina revenda"};
+$("webF").addEventListener("submit",e=>{e.preventDefault();const r=$("wR").value.trim();const q="site:instagram.com "+KW[$("wT").value]+(r?" "+r:"")+" -fabricação -confecção";const url="https://www.google.com/search?q="+encodeURIComponent(q);if(window.Android)Android.openUrl(url);else window.open(url,"_blank")});
+try{const s=JSON.parse(localStorage.getItem("dmh")||"null");if(s){state=s.state||{};custom=s.custom||[];cfg={...cfg,...(s.cfg||{})}}}catch(e){}
+render();
+$("saveMode").textContent="기록은 이 휴대폰에 저장돼요.";
+function loadAlarm(){if(!window.Android)return;try{const [h,m,on]=Android.getAlarm().split(":");$("fT").value=String(h).padStart(2,"0")+":"+String(m).padStart(2,"0");$("fOn").checked=on==="1"}catch(e){}}
+loadAlarm();
+function pushCount(){if(window.Android){try{Android.setTodayCount(todayShops().filter(s=>!s.st||s.st==="todo").length)}catch(e){}}}
+pushCount();document.addEventListener("visibilitychange",pushCount);
+}
+</script>
+</body>
+</html>
