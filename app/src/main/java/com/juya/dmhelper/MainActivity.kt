@@ -11,6 +11,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.view.View
 import android.view.WindowInsets
 import android.webkit.JavascriptInterface
@@ -27,6 +28,7 @@ import androidx.webkit.WebViewAssetLoader
 class MainActivity : Activity() {
 
     private lateinit var web: WebView
+    private var startTab = ""
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -73,6 +75,7 @@ class MainActivity : Activity() {
         web.webChromeClient = WebChromeClient()
         web.overScrollMode = View.OVER_SCROLL_NEVER
         web.addJavascriptInterface(Bridge(), "Android")
+        startTab = intent?.getStringExtra("tab") ?: ""
         web.loadUrl("https://appassets.androidplatform.net/assets/index.html")
 
         // 알림 허락 받기 (안드로이드 13 이상)
@@ -86,6 +89,12 @@ class MainActivity : Activity() {
         if (Build.VERSION.SDK_INT >= 33) {
             onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) { handleBack() }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        val t = intent.getStringExtra("tab") ?: return
+        web.evaluateJavascript("window.goTab&&window.goTab('" + t.replace(Regex("[^a-z]"), "") + "')", null)
     }
 
     private fun handleBack() {
@@ -169,6 +178,47 @@ class MainActivity : Activity() {
             val p = Notifier.prefs(this@MainActivity)
             return "${p.getInt("hour", 8)}:${p.getInt("minute", 40)}:${if (p.getBoolean("on", true)) 1 else 0}"
         }
+
+        /** 답장을 감시할 가게 목록 [{"h":..,"n":..}] */
+        @JavascriptInterface
+        fun setWatch(json: String) { ReplyStore.setWatch(this@MainActivity, json) }
+
+        /** 새로 잡힌 답장들을 가져가기 (가져가면 비움) */
+        @JavascriptInterface
+        fun takeReplies(): String = ReplyStore.take(this@MainActivity)
+
+        /** 답장 자동 확인(알림 읽기)이 켜져 있는지 */
+        @JavascriptInterface
+        fun isListenerOn(): Boolean {
+            val s = Settings.Secure.getString(contentResolver, "enabled_notification_listeners") ?: return false
+            return s.contains(packageName)
+        }
+
+        @JavascriptInterface
+        fun openListenerSettings() {
+            runOnUiThread {
+                try { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+                catch (e: Exception) { toast("설정 > 알림 > 기기 및 앱 알림(알림 접근)에서 'DM 영업'을 켜 주세요") }
+            }
+        }
+
+        /** Claude 앱으로 분석 요청 보내기 (안 되면 공유 창) */
+        @JavascriptInterface
+        fun askClaude(text: String) {
+            runOnUiThread {
+                copyText(text)
+                val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+                try {
+                    startActivity(Intent(send).setPackage("com.anthropic.claude").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                } catch (e: ActivityNotFoundException) {
+                    startActivity(Intent.createChooser(send, "Claude에게 보내기").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                }
+            }
+        }
+
+        /** 알림을 눌러 열었을 때 보여 줄 탭 */
+        @JavascriptInterface
+        fun startTab(): String { val t = startTab; startTab = ""; return t }
 
         /** 오늘 보낼 가게 수를 알림 문장에 쓰려고 저장 */
         @JavascriptInterface
