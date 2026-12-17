@@ -191,7 +191,7 @@ a:["Fazemos conjuntos em linho, blusas, calças e vestidos midi, para lojas com 
 g:["Gostaria de saber como faço para divulgar nossa marca (conjuntos em linho e peças elegantes) no perfil de vocês. Têm tabela de divulgação?","Temos confecção própria de peças elegantes em linho e gostaríamos de aparecer no perfil de vocês. Como funciona a divulgação?"],
 w:["Fabricamos conjuntos em linho, blusas e calças elegantes. Se vocês trabalham também com peças de outras confecções, podemos conversar sobre condições especiais.","Temos produção própria de conjuntos e peças em linho e gostaríamos de saber se vocês têm interesse em parceria ou revenda."]};
 const O=["Vendemos no atacado e enviamos para todo o Brasil.","Atendemos lojistas no atacado, com envio para todo o Brasil.","Enviamos para todo o Brasil, com preço de atacado para lojistas."];
-const C=["Posso te enviar nosso catálogo com preços pelo WhatsApp?","Posso te mandar o catálogo com os preços?","Se tiver interesse, te envio o catálogo com preços. Pode ser pelo WhatsApp?","Quer que eu te mande nosso catálogo atualizado?"];
+const C=["Nosso catálogo com preços de atacado está aqui:","Deixo aqui o nosso catálogo com os preços:","Dá uma olhada no nosso catálogo atualizado, com preços:","Segue o link do catálogo com preços de atacado:"];
 const F=[c=>`Oi, tudo bem? 😊 Passando só para saber se você conseguiu ver minha mensagem sobre a ${c.brand}. Posso te enviar o catálogo?`,c=>`Olá! Voltando aqui rapidinho: se quiser conhecer as novidades da ${c.brand}, te mando o catálogo com preços. É só me avisar!`,c=>`Oi! Não quero incomodar, só lembrando que temos coleção nova em linho e conjuntos. Se fizer sentido para a loja, te envio o catálogo. 😊`];
 const cat=()=>cfg.cat&&/^https:\/\//.test(cfg.cat)?"\n"+cfg.cat:"";
 function msg(s){const seed=s.h+today()+(bump[s.h]||0),t=s.tag,hk=t==="a"?HA:t==="g"?HG:t==="w"?HW:H,svc=t==="a"||t==="g";return [pick(G,seed,1),pick(I,seed,2)(cfg),pick(hk,seed,3)(s.n||"sua loja"),pick(P[t]||P[""],seed,4),svc||t==="w"?"":pick(O,seed,5),svc?"":pick(C,seed,6)].filter(Boolean).join(" ")+cat()}
@@ -249,6 +249,7 @@ function norm(v){const a=Array.isArray(v)?v:(v&&Array.isArray(v.shops)?v.shops:[
 const KW={b:"boutique multimarcas moda feminina elegante linho",ev:"moda evangélica multimarcas loja",at:"atacado multimarcas moda feminina revenda"};
 $("webF").addEventListener("submit",e=>{e.preventDefault();const r=$("wR").value.trim();const q="site:instagram.com "+KW[$("wT").value]+(r?" "+r:"")+" -fabricação -confecção";const url="https://www.google.com/search?q="+encodeURIComponent(q);if(window.Android)Android.openUrl(url);else window.open(url,"_blank")});
 try{const s=JSON.parse(localStorage.getItem("dmh")||"null");if(s){state=s.state||{};custom=s.custom||[];cfg={...cfg,...(s.cfg||{})}}}catch(e){}
+if(!cfg.cat)cfg.cat="https://jjjeslin72-art.github.io/catalogo/";
 render();
 $("saveMode").textContent="기록은 이 휴대폰에 저장돼요.";
 function loadAlarm(){if(!window.Android)return;try{const [h,m,on]=Android.getAlarm().split(":");$("fT").value=String(h).padStart(2,"0")+":"+String(m).padStart(2,"0");$("fOn").checked=on==="1"}catch(e){}}
