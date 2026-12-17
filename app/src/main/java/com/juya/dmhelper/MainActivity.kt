@@ -29,6 +29,7 @@ class MainActivity : Activity() {
 
     private lateinit var web: WebView
     private var startTab = ""
+    private var startDM = ""
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -76,6 +77,7 @@ class MainActivity : Activity() {
         web.overScrollMode = View.OVER_SCROLL_NEVER
         web.addJavascriptInterface(Bridge(), "Android")
         startTab = intent?.getStringExtra("tab") ?: ""
+        startDM = intent?.getStringExtra("dm") ?: ""
         web.loadUrl("https://appassets.androidplatform.net/assets/index.html")
 
         // 알림 허락 받기 (안드로이드 13 이상)
@@ -93,6 +95,11 @@ class MainActivity : Activity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        val d = (intent.getStringExtra("dm") ?: "").replace(Regex("[^A-Za-z0-9._]"), "")
+        if (d.isNotEmpty()) {
+            web.evaluateJavascript("window.quickReply&&window.quickReply('" + d + "')", null)
+            return
+        }
         val t = intent.getStringExtra("tab") ?: return
         web.evaluateJavascript("window.goTab&&window.goTab('" + t.replace(Regex("[^a-z]"), "") + "')", null)
     }
@@ -219,6 +226,8 @@ class MainActivity : Activity() {
         /** 알림을 눌러 열었을 때 보여 줄 탭 */
         @JavascriptInterface
         fun startTab(): String { val t = startTab; startTab = ""; return t }
+        @JavascriptInterface
+        fun startDM(): String { val t = startDM.replace(Regex("[^A-Za-z0-9._]"), ""); startDM = ""; return t }
 
         /** 오늘 보낼 가게 수를 알림 문장에 쓰려고 저장 */
         @JavascriptInterface

@@ -64,6 +64,7 @@ object ReplyStore {
             val o = found.getJSONObject(i); seen.add(o.optString("h") + "|" + o.optString("t"))
         }
         var newName = ""
+        var newH = ""
         for ((who, msg) in parts) {
             val cands = listOf(norm(who), norm(title), norm(conv)).filter { it.isNotEmpty() }
             for (k in 0 until watch.length()) {
@@ -79,6 +80,7 @@ object ReplyStore {
                 seen.add(key)
                 found.put(JSONObject().put("h", w.optString("h")).put("t", m).put("at", System.currentTimeMillis()))
                 newName = w.optString("n").ifBlank { w.optString("h") }
+                newH = w.optString("h")
                 break
             }
         }
@@ -88,7 +90,7 @@ object ReplyStore {
         val from = maxOf(0, found.length() - 200)
         for (i in from until found.length()) keep.put(found.get(i))
         p.edit().putString("replies", keep.toString()).apply()
-        notifyReply(c, newName)
+        notifyReply(c, newName, newH)
     }
 
     /** 화면이 가져가면 비움 */
@@ -99,7 +101,7 @@ object ReplyStore {
         return s
     }
 
-    private fun notifyReply(c: Context, name: String) {
+    private fun notifyReply(c: Context, name: String, h: String) {
         val nm = c.getSystemService(NotificationManager::class.java) ?: return
         if (nm.getNotificationChannel(CH) == null) {
             nm.createNotificationChannel(android.app.NotificationChannel(CH, "가게 답장 알림", NotificationManager.IMPORTANCE_HIGH))
@@ -108,12 +110,18 @@ object ReplyStore {
             .putExtra("tab", "reply")
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        // 알림의 버튼: 바로 그 가게 인스타 DM을 열고 카탈로그 답장을 복사
+        val quick = PendingIntent.getActivity(c, 1000 + (h.hashCode() and 0xFFFF), Intent(c, MainActivity::class.java)
+            .putExtra("tab", "reply").putExtra("dm", h)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val n = Notification.Builder(c, CH)
             .setSmallIcon(R.drawable.ic_stat)
             .setColor(0xFF00A86B.toInt())
             .setContentTitle("📩 $name 가게가 답장했어요")
             .setContentText("눌러서 후속 방안과 보낼 답장을 확인하세요")
             .setContentIntent(open)
+            .addAction(Notification.Action.Builder(null, "인스타 열고 카탈로그 답장", quick).build())
             .setAutoCancel(true)
             .build()
         try { nm.notify(name.hashCode(), n) } catch (e: SecurityException) { }
