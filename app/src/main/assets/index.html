@@ -26,7 +26,7 @@ header .in{max-width:880px;margin:auto}
 header h1{margin:0;font-size:clamp(30px,7vw,44px);line-height:1.05;font-weight:800}
 header p{margin:6px 0 14px;font-size:15px}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.stats div{background:#ffd6e0;border-radius:12px;padding:8px 10px}
+.stats button{background:#ffd6e0;border:0;border-radius:12px;padding:8px 10px;text-align:left;color:inherit;font:inherit;cursor:pointer;min-height:0}.stats button:active{background:#ffc2d1}
 .stats b{display:block;font-size:24px;line-height:1.1}
 .stats span{font-size:13px}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
@@ -39,10 +39,10 @@ main{max-width:880px;margin:auto;padding:16px}
 <h1>오늘 보낼 DM</h1>
 <p id="sub">불러오는 중…</p>
 <div class="stats">
-<div><b id="sToday">0</b><span>오늘 보냄</span></div>
-<div><b id="sSent">0</b><span>전체 보냄</span></div>
-<div><b id="sRep">0</b><span>답장 옴</span></div>
-<div><b id="sRate">0%</b><span>답장률</span></div>
+<button type="button" data-f="today"><b id="sToday">0</b><span>오늘 보냄</span></button>
+<button type="button" data-f="sent"><b id="sSent">0</b><span>전체 보냄</span></button>
+<button type="button" data-f="replied"><b id="sRep">0</b><span>답장 옴</span></button>
+<button type="button" data-f="replied"><b id="sRate">0%</b><span>답장률</span></button>
 </div>
 </div></header>
 <nav><div class="in" id="tabs">
@@ -137,14 +137,17 @@ h2{font-size:22px;margin:22px 0 8px}
 <div id="results"></div>
 </section>
 <section id="v-list" hidden>
+<input id="lq" type="search" placeholder="🔍 가게 아이디·이름·도시 검색" autocomplete="off" style="margin-top:4px">
+<div class="row" style="margin-top:8px"><select id="lf" aria-label="보기"><option value="">전체</option><option value="sent">보낸 가게 전체</option><option value="today">오늘 보낸 가게</option><option value="replied">답장 온 가게</option><option value="deal">거래 중</option><option value="todo">아직 안 보냄</option><option value="no">관심 없음</option><option value="b">부티크</option><option value="r">재판매 도매</option></select></div>
+<p id="lcount" class="note" style="margin:8px 0 0;font-weight:700"></p>
+<div id="allList" style="margin-top:2px"></div>
+<h3 style="margin-top:22px">가게 직접 추가</h3>
 <form id="addF">
 <label>가게 인스타 아이디<input id="aH" placeholder="@lojaexemplo" required autocomplete="off"></label>
 <label>가게 이름<input id="aN" placeholder="Loja Exemplo"></label>
 <label>지역<input id="aC" placeholder="Campinas – SP"></label>
 <button class="pri" type="submit">가게 추가</button>
 </form>
-<div class="row" style="margin-top:14px"><select id="lf" aria-label="보기"><option value="">전체</option><option value="b">부티크</option><option value="r">재판매 도매</option><option value="todo">아직 안 보냄</option><option value="replied">답장 옴</option></select></div>
-<div id="allList" style="margin-top:6px"></div>
 </section>
 <section id="v-set" hidden>
 <form id="setF">
@@ -224,8 +227,9 @@ const sent=a.filter(s=>s.st&&s.st!=="todo"),rep=a.filter(s=>s.st==="replied"||s.
 $("sToday").textContent=a.filter(s=>s.sentAt===t&&s.st&&s.st!=="todo").length;$("sSent").textContent=sent.length;$("sRep").textContent=rep.length;$("sRate").textContent=sent.length?Math.round(rep.length/sent.length*100)+"%":"0%";
 const ts=todayShops();$("todayList").innerHTML=ts.length?ts.map(s=>card(s,0)).join(""):'<div class="empty">목록의 가게에 다 보냈어요. 가게 찾기 탭에서 더 찾아보세요.</div>';
 const fs=a.filter(s=>s.st==="sent"&&days(s.sentAt)>=3);$("followList").innerHTML=fs.length?fs.map(s=>card(s,1)).join(""):'<div class="empty">지금은 후속 연락할 가게가 없어요.</div>';
-const lf=$("lf").value;const ls=a.filter(s=>!lf||(lf==="b"&&s.g==="b")||(lf==="r"&&(s.g==="r"||s.tag==="at"))||(lf==="todo"&&(!s.st||s.st==="todo"))||(lf==="replied"&&s.st==="replied"));
-$("allList").innerHTML=ls.map(s=>`<div class="li"><div><b>@${esc(s.h)}</b><small>${esc(s.n)}${s.c?" · "+esc(s.c):""}${TAG[s.tag]?" · "+TAG[s.tag]:""}${s.unv?" · 확인 필요":""}${s.sentAt?" · 보낸 날 "+esc(s.sentAt):""}</small></div><select data-h="${esc(s.h)}" aria-label="상태">${Object.keys(LBL).map(k=>`<option value="${k}"${(s.st||"todo")===k?" selected":""}>${LBL[k]}</option>`).join("")}</select></div>`).join("")||'<div class="empty">해당하는 가게가 없어요.</div>';
+const lf=$("lf").value,lq=plainQ($("lq").value);const ls=a.filter(s=>(!lf||(lf==="b"&&s.g==="b")||(lf==="r"&&(s.g==="r"||s.tag==="at"))||(lf==="todo"&&(!s.st||s.st==="todo"))||(lf==="sent"&&s.st&&s.st!=="todo")||(lf==="today"&&s.st&&s.st!=="todo"&&s.sentAt===t)||(lf==="replied"&&(s.st==="replied"||s.st==="deal"))||(lf==="deal"&&s.st==="deal")||(lf==="no"&&s.st==="no"))&&(!lq||plainQ(s.h+" "+(s.n||"")+" "+(s.c||"")).includes(lq))).sort((x,y)=>String(y.repAt||y.sentAt||"").localeCompare(String(x.repAt||x.sentAt||"")));
+$("lcount").textContent=(lf?$("lf").selectedOptions[0].textContent:"전체 가게")+" "+ls.length+"곳";
+$("allList").innerHTML=ls.map(s=>`<div class="li"><div><b>@${esc(s.h)}</b><small>${esc(s.n)}${s.c?" · "+esc(s.c):""}${TAG[s.tag]?" · "+TAG[s.tag]:""}${s.unv?" · 확인 필요":""}${s.sentAt?" · 보낸 날 "+esc(s.sentAt):""}${s.repAt?" · 답장 "+esc(s.repAt):""}</small>${s.reply?`<small style="color:var(--ink)">💬 “${esc(String(s.reply).slice(0,80))}”</small>`:""}<button type="button" data-ig="${esc(s.h)}" style="margin-top:6px;min-height:36px;padding:0 12px">인스타 열기</button></div><select data-h="${esc(s.h)}" aria-label="상태">${Object.keys(LBL).map(k=>`<option value="${k}"${(s.st||"todo")===k?" selected":""}>${LBL[k]}</option>`).join("")}</select></div>`).join("")||'<div class="empty">해당하는 가게가 없어요.</div>';
 if(document.activeElement?.closest?.("#setF"))return;
 $("fName").value=cfg.name;$("fBrand").value=cfg.brand;$("fIg").value=cfg.ig;$("fAcct").value=cfg.acct||"@modas.click_";$("fWa").value=cfg.wa==null?"(11) 99219-2139":cfg.wa;$("fCat").value=cfg.cat||"";$("fN").value=cfg.n||10}
 
@@ -247,7 +251,10 @@ if(a==="undo")put(h,{st:"todo",sentAt:""});
 if(a==="unfu")put(h,{fu:0,fuAt:""});
 if(a==="rep"){quickReply(h)}
 if(a==="no")put(h,{st:"no"})});
-$("lf").addEventListener("change",render);
+const plainQ=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/^@/,"").trim();
+$("lf").addEventListener("change",render);$("lq").addEventListener("input",render);
+document.querySelector(".stats").addEventListener("click",e=>{const b=e.target.closest("button[data-f]");if(!b)return;$("lf").value=b.dataset.f;$("lq").value="";goTab("list");render();window.scrollTo(0,0)});
+$("allList").addEventListener("click",e=>{const b=e.target.closest("button[data-ig]");if(!b)return;const h=b.dataset.ig;if(window.Android&&Android.openIG)Android.openIG(h);else if(window.Android)Android.openUrl("https://www.instagram.com/"+h+"/");else window.open("https://www.instagram.com/"+h+"/","_blank")});
 $("allList").addEventListener("change",e=>{const s=e.target.closest("select");if(!s)return;const p={st:s.value};if(s.value==="sent"&&!(state[key(s.dataset.h)]||{}).sentAt)p.sentAt=today();if(s.value==="todo")p.sentAt="";put(s.dataset.h,p)});
 $("addF").addEventListener("submit",async e=>{e.preventDefault();if(await addShops([{h:$("aH").value,n:$("aN").value.trim(),c:$("aC").value.trim()}]))e.target.reset()});
 $("pasteF").addEventListener("submit",async e=>{e.preventDefault();const hs=[...$("pT").value.matchAll(/@?([A-Za-z0-9._]{2,30})/g)].map(m=>({h:m[1]}));if(await addShops(hs))$("pT").value=""});

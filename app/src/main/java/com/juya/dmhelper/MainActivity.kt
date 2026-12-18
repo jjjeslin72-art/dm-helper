@@ -164,6 +164,13 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun openIG(handle: String) {
+            val h = handle.replace(Regex("[^A-Za-z0-9._]"), "")
+            if (h.isEmpty()) return
+            runOnUiThread { openInstagram(h) }
+        }
+
+        @JavascriptInterface
         fun openUrl(url: String) {
             if (!url.startsWith("https://")) return
             runOnUiThread { openOutside(Uri.parse(url)) }
