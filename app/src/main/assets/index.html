@@ -48,6 +48,7 @@ main{max-width:880px;margin:auto;padding:16px}
 <nav><div class="in" id="tabs">
 <button data-t="today" aria-pressed="true">오늘</button>
 <button data-t="reply">답장 <span id="repBadge"></span></button>
+<button data-t="rec">추천 <span id="recBadge"></span></button>
 <button data-t="follow">후속 연락</button>
 <button data-t="find">가게 찾기</button>
 <button data-t="list">전체 목록</button>
@@ -107,6 +108,11 @@ h2{font-size:22px;margin:22px 0 8px}
 <div class="box" id="lsnBox"></div>
 <div id="replyList"></div>
 </section>
+<section id="v-rec" hidden>
+<div class="box"><b>Claude가 찾은 추천 가게</b><p class="note" style="margin:4px 0 0">주야 님 옷을 사 갈 만한 가게를 Claude가 먼저 찾아 둬요(월~토 아침). <b>인스타 보기</b>로 직접 확인하고, 마음에 들면 <b>목록에 추가</b>, 아니면 <b>빼기</b>를 누르세요. 추가한 가게만 DM 목록에 들어가요.</p></div>
+<div id="recList"></div>
+<details style="margin-top:14px"><summary class="note">뺀 가게 보기</summary><div id="recNo"></div></details>
+</section>
 <section id="v-follow" hidden>
 <p class="note">DM을 보내고 3일이 지났는데 답장이 없는 가게예요. 짧은 안부 메시지를 한 번만 보내 보세요.</p>
 <div id="followList"></div>
@@ -114,7 +120,7 @@ h2{font-size:22px;margin:22px 0 8px}
 <section id="v-find" hidden>
 
 <div class="box" id="webBox">
-<p class="note" style="margin-top:0"><b>자동 추천:</b> 월~토 아침 7시쯤 Claude가 주야 님 옷을 사 갈 만한 가게를 새로 찾아서, 앱을 열면 "새 추천" 표시로 자동으로 들어와요.</p>
+<p class="note" style="margin-top:0"><b>자동 추천:</b> 월~토 아침 7시쯤 Claude가 가게를 새로 찾아서 <b>추천</b> 탭에 올려 둬요. 확인하고 고르면 돼요.</p>
 <h2 style="margin-top:0">직접 찾기</h2>
 <p class="note">구글에서 그 지역의 인스타 가게를 검색해 줘요. 마음에 드는 가게 아이디를 복사해서 아래 "아이디 붙여 넣기"에 넣으세요.</p>
 <form id="webF">
@@ -220,7 +226,7 @@ function card(s,f){const done=f?s.fu:(s.st&&s.st!=="todo");const text=f?fmsg(s):
 <div class="row" style="margin-top:8px">${f?(s.fu?'<button data-a="unfu">되돌리기</button>':'<button class="go" data-a="fu">③ 보냈어요</button>'):(done?'<button data-a="undo">되돌리기</button>':'<button class="go" data-a="sent">③ 보냈어요</button>')}<button class="pri" data-a="rep">답장 옴 · 카탈로그 보내기</button><button data-a="no">관심 없음</button></div></div>`}
 
 const LBL={todo:"아직",sent:"보냄",replied:"답장 옴",deal:"거래 중",no:"관심 없음"};
-function render(){render0();try{renderReplies();pushWatch()}catch(e){}}
+function render(){render0();try{renderReplies();pushWatch()}catch(e){}try{renderRecs()}catch(e){}}
 function render0(){const a=all(),t=today();
 $("sub").textContent=`${t} · 하루 ${cfg.n||10}곳 · 목록 ${a.length}곳`;
 const sent=a.filter(s=>s.st&&s.st!=="todo"),rep=a.filter(s=>s.st==="replied"||s.st==="deal");
@@ -239,7 +245,7 @@ async function put(h,patch){const k=key(h);state[k]={...(state[k]||{}),...patch}
 async function addShops(list){let n=0;for(const x of list){const h=clean(x.h);if(!okH(h)||has(h))continue;const s={h,n:(x.n||h).slice(0,60),c:(x.c||"").slice(0,60),star:x.rec?1:0,rec:x.rec?1:0,f:Number(x.f)||0,why:String(x.why||"").slice(0,80),tag:x.tag||"",g:["r","a","g"].includes(x.tag)?x.tag:(x.tag==="at"?"r":"b"),i:1000+custom.length,custom:1};custom.push(s);n++;if(db){try{await db.doc("custom/"+key(h)).set(s)}catch(e){}}}render();saveLocal();toast(n?`${n}곳을 목록에 넣었어요`:"새로 넣을 가게가 없어요 (이미 있거나 아이디 오류)");return n}
 async function copy(t){if(window.Android){try{Android.copy(t);return true}catch(e){}}try{await navigator.clipboard.writeText(t);return true}catch(e){return false}}
 
-$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;for(const x of $("tabs").children)x.setAttribute("aria-pressed",x===b);for(const v of ["today","reply","follow","find","list","set"])$("v-"+v).hidden=v!==b.dataset.t});
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;for(const x of $("tabs").children)x.setAttribute("aria-pressed",x===b);for(const v of ["today","reply","rec","follow","find","list","set"])$("v-"+v).hidden=v!==b.dataset.t});
 document.querySelector("main").addEventListener("click",async e=>{const b=e.target.closest("[data-a]");if(!b)return;const c=b.closest(".card");if(!c)return;const h=c.dataset.h,f=c.dataset.f==="1",a=b.dataset.a,cur=(state[key(h)]||{}).st,t=c.querySelector(".msg").textContent;
 if(a==="go"){let ok=false;if(window.Android){Android.openDM(h,t);ok=true}else ok=await copy(t);if(f)put(h,{fu:1,fuAt:today()});else if(!cur||cur==="todo")put(h,{st:"sent",sentAt:today()});toast(ok?"복사했어요 · 인스타 DM 창에 붙여 넣고 보내세요":"복사가 안 됐어요. 메시지를 길게 눌러 복사하세요")}
 if(a==="copy"){toast(await copy(t)?"메시지 복사 완료 · 인스타에서 '메시지'를 눌러 붙여 넣으세요":"메시지를 길게 눌러 복사하세요")}
@@ -337,9 +343,22 @@ function loadAlarm(){if(!window.Android)return;try{const [h,m,on]=Android.getAla
 loadAlarm();
 function pushCount(){if(window.Android){try{Android.setTodayCount(todayShops().filter(s=>!s.st||s.st==="todo").length)}catch(e){}}}
 pushCount();document.addEventListener("visibilitychange",pushCount);
-async function pullRecs(){try{const r=await fetch("https://jjjeslin72-art.github.io/dm/lojas.json?v="+Date.now());if(!r.ok)return;const d=await r.json();let seen={};try{seen=JSON.parse(localStorage.getItem("dmh_seen")||"{}")}catch(e){}
-const add=[];for(const x of (d.lojas||[])){const h=clean(x.h||x.handle);if(!okH(h)||seen[h.toLowerCase()]||has(h))continue;seen[h.toLowerCase()]=1;add.push({h,n:x.n,c:x.c,tag:x.tag||"",why:x.why,rec:1,f:Number(x.f)||0})}
-try{localStorage.setItem("dmh_seen",JSON.stringify(seen))}catch(e){}if(add.length){await addShops(add);pushCount()}}catch(e){}}
+let RECS={};try{RECS=JSON.parse(localStorage.getItem("dmh_recs")||"{}")}catch(e){}
+const saveRecs=()=>{try{localStorage.setItem("dmh_recs",JSON.stringify(RECS))}catch(e){}};
+const fmtF=f=>!f?"":f>=1000?(Math.round(f/100)/10).toString().replace(".0","")+"천 명":f+"명";
+async function pullRecs(){try{const r=await fetch("https://jjjeslin72-art.github.io/dm/lojas.json?v="+Date.now());if(!r.ok)return;const d=await r.json();let ch=0;
+for(const x of (d.lojas||[])){const h=clean(x.h||x.handle);if(!okH(h))continue;const k=h.toLowerCase();if(RECS[k])continue;RECS[k]={h,n:x.n||"",c:x.c||"",tag:x.tag||"",why:x.why||"",f:Number(x.f)||0,added:x.added||"",st:has(h)?"ok":"new"};ch=1}
+if(ch){saveRecs();renderRecs()}}catch(e){}}
+function renderRecs(){const all=Object.values(RECS).sort((a,b)=>String(b.added).localeCompare(String(a.added)));const nw=all.filter(x=>x.st==="new"&&!has(x.h)),no=all.filter(x=>x.st==="no");
+$("recBadge").textContent=nw.length?"("+nw.length+")":"";
+const card=x=>`<div class="card" data-rh="${esc(x.h)}"><div class="top"><h3>@${esc(x.h)}${TAG[x.tag]?'<span class="tag">'+TAG[x.tag]+'</span>':""}</h3><small>${esc(x.n)}${x.c?" · "+esc(x.c):""}${x.f?" · 팔로워 "+fmtF(x.f):""}</small></div>${x.why?`<p class="note" style="margin:6px 0 0">💡 ${esc(x.why)}</p>`:""}<div class="row" style="margin-top:10px"><button class="pri" data-ra="see">인스타 보기</button><button class="go" data-ra="ok">목록에 추가</button><button data-ra="no">${x.st==="no"?"다시 추천으로":"빼기"}</button></div></div>`;
+$("recList").innerHTML=nw.length?nw.map(card).join(""):'<div class="empty">지금은 새 추천이 없어요. 내일 아침에 새로 찾아 둘게요.</div>';
+$("recNo").innerHTML=no.length?no.map(card).join(""):'<p class="note">없어요.</p>'}
+$("v-rec").addEventListener("click",async e=>{const b=e.target.closest("button[data-ra]");if(!b)return;const h=b.closest("[data-rh]").dataset.rh,k=h.toLowerCase(),x=RECS[k];if(!x)return;const a=b.dataset.ra;
+if(a==="see"){const u="https://www.instagram.com/"+h+"/";if(window.Android)Android.openUrl(u);else window.open(u,"_blank");return}
+if(a==="ok"){await addShops([{h:x.h,n:x.n,c:x.c,tag:x.tag,why:x.why,f:x.f,rec:1}]);x.st="ok";pushCount()}
+if(a==="no"){x.st=x.st==="no"?"new":"no";toast(x.st==="no"?"뺐어요":"다시 추천에 올렸어요")}
+saveRecs();renderRecs()});
 pullRecs();syncReplies();render();document.addEventListener("visibilitychange",()=>{if(!document.hidden){pullRecs();syncReplies();render()}});
 try{const st=window.Android&&Android.startTab?Android.startTab():"";if(st)goTab(st)}catch(e){}
 try{const sd=window.Android&&Android.startDM?Android.startDM():"";if(sd)setTimeout(()=>quickReply(sd),300)}catch(e){}
