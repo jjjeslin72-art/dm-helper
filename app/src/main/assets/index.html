@@ -345,7 +345,7 @@ function pushCount(){if(window.Android){try{Android.setTodayCount(todayShops().f
 pushCount();document.addEventListener("visibilitychange",pushCount);
 let RECS={};try{RECS=JSON.parse(localStorage.getItem("dmh_recs")||"{}")}catch(e){}
 const saveRecs=()=>{try{localStorage.setItem("dmh_recs",JSON.stringify(RECS))}catch(e){}};
-const fmtF=f=>!f?"":f>=1000?(Math.round(f/100)/10).toString().replace(".0","")+"천 명":f+"명";
+const fmtF=f=>!f?"":f>=10000?(Math.round(f/1000)/10)+"만 명":f.toLocaleString("ko-KR")+"명";
 async function pullRecs(){try{const r=await fetch("https://jjjeslin72-art.github.io/dm/lojas.json?v="+Date.now());if(!r.ok)return;const d=await r.json();let ch=0;
 for(const x of (d.lojas||[])){const h=clean(x.h||x.handle);if(!okH(h))continue;const k=h.toLowerCase();if(RECS[k])continue;RECS[k]={h,n:x.n||"",c:x.c||"",tag:x.tag||"",why:x.why||"",f:Number(x.f)||0,added:x.added||"",st:has(h)?"ok":"new"};ch=1}
 if(ch){saveRecs();renderRecs()}}catch(e){}}
