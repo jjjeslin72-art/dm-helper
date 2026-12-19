@@ -347,7 +347,8 @@ let RECS={};try{RECS=JSON.parse(localStorage.getItem("dmh_recs")||"{}")}catch(e)
 const saveRecs=()=>{try{localStorage.setItem("dmh_recs",JSON.stringify(RECS))}catch(e){}};
 const fmtF=f=>!f?"":f>=10000?(Math.round(f/1000)/10)+"만 명":f.toLocaleString("ko-KR")+"명";
 async function pullRecs(){try{const r=await fetch("https://jjjeslin72-art.github.io/dm/lojas.json?v="+Date.now());if(!r.ok)return;const d=await r.json();let ch=0;
-for(const x of (d.lojas||[])){const h=clean(x.h||x.handle);if(!okH(h))continue;const k=h.toLowerCase();if(RECS[k])continue;RECS[k]={h,n:x.n||"",c:x.c||"",tag:x.tag||"",why:x.why||"",f:Number(x.f)||0,added:x.added||"",st:has(h)?"ok":"new"};ch=1}
+const live={};for(const x of (d.lojas||[])){const h=clean(x.h||x.handle);if(!okH(h))continue;const k=h.toLowerCase();live[k]=1;const o=RECS[k];const v={h,n:x.n||"",c:x.c||"",tag:x.tag||"",why:x.why||"",f:Number(x.f)||0,added:x.added||""};if(o){if(o.why!==v.why||o.f!==v.f){Object.assign(o,v);ch=1}continue}RECS[k]={...v,st:has(h)?"ok":"new"};ch=1}
+for(const k in RECS){if(!live[k]&&RECS[k].st==="new"){delete RECS[k];ch=1}}
 if(ch){saveRecs();renderRecs()}}catch(e){}}
 function renderRecs(){const all=Object.values(RECS).sort((a,b)=>String(b.added).localeCompare(String(a.added)));const nw=all.filter(x=>x.st==="new"&&!has(x.h)),no=all.filter(x=>x.st==="no");
 $("recBadge").textContent=nw.length?"("+nw.length+")":"";
